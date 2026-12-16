@@ -61,9 +61,9 @@ def latest_state(channel_id, bot_id):
         if message.get("author", {}).get("id") != bot_id:
             continue
         found = markers(message)
-        if OFFLINE in found:
+        if OFFLINE in found or any(e.get("title") == "⚠️ ВНИМАНИЕ! Agent 007 е OFFLINE" for e in message.get("embeds", [])):
             return OFFLINE
-        if ONLINE in found:
+        if ONLINE in found or any(e.get("title") == "🟢 Agent 007 е ONLINE" for e in message.get("embeds", [])):
             return ONLINE
     return None
 
@@ -90,7 +90,7 @@ def assess(message, now, max_age=180):
             if not lines or not lines[0].startswith("🟢"):
                 return "reservation"
             parsed = dict(line.split(": ", 1) for line in lines[1:] if ": " in line)
-            if parsed.get("Parse errors") != "0":
+            if parsed.get("Parse errors") != "0" or parsed.get("Backlog") != "CLEAR":
                 return "reservation"
             if not fresh(parsed.get("Last fully processed UTC"), now, max_age):
                 return "reservation"
@@ -121,13 +121,11 @@ def main():
     if state == "healthy":
         print("Watchdog: recovered during check; no alert.")
         return
-    title = ("⚠️ ВНИМАНИЕ! Agent 007 е OFFLINE" if state == "offline"
-             else "⚠️ ВНИМАНИЕ! Reservation Monitor не работи")
     api(f"/channels/{channel_id}/messages", {
         "allowed_mentions": {"parse": []},
-        "embeds": [{"title": title,
-                    "description": "Моля, следете за текущи резервации ръчно.",
-                    "color": 0xED4245, "footer": {"text": OFFLINE}}]
+        "embeds": [{"title": "⚠️ ВНИМАНИЕ! Agent 007 е OFFLINE",
+                    "description": "Моля, следете за текущи резервации ръчно!\n\n*Това съобщение ще се ъпдейтне при следваща връзка с агента.*",
+                    "color": 0xED4245}]
     })
     print("Watchdog: OFFLINE warning published.")
 
