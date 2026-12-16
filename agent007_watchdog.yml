@@ -1,0 +1,29 @@
+name: Agent 007 Reservation Watchdog
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '2,7,12,17,22,27,32,37,42,47,52,57 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent007-reservation-watchdog
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Agent 007 heartbeat
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          DISCORD_HEALTH_CHANNEL_ID: ${{ secrets.DISCORD_HEALTH_CHANNEL_ID }}
+          DISCORD_RESERVATIONS_CHANNEL_ID: ${{ secrets.DISCORD_RESERVATIONS_CHANNEL_ID }}
+          WATCHDOG_STALE_SECONDS: '180'
+        run: python3 -u .github/workflows/agent007_watchdog.py
