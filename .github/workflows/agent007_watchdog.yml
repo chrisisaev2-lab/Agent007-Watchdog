@@ -27,4 +27,4 @@ jobs:
           DISCORD_HEALTH_CHANNEL_ID: ${{ secrets.DISCORD_HEALTH_CHANNEL_ID }}
           DISCORD_RESERVATIONS_CHANNEL_ID: ${{ secrets.DISCORD_RESERVATIONS_CHANNEL_ID }}
           WATCHDOG_STALE_SECONDS: '180'
-        run: python3 -u .github/workflows/agent007_watchdog.py
+        run: python3 -u agent007_watchdog.py
