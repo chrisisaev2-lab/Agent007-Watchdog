@@ -20,11 +20,25 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-
+      - name: Restore watchdog state
+        id: state
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/agent007-watchdog-v3/state.json
+          key: agent007-watchdog-v3-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: agent007-watchdog-v3-
       - name: Check Agent 007 heartbeat
+        id: check
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_HEALTH_CHANNEL_ID: ${{ secrets.DISCORD_HEALTH_CHANNEL_ID }}
           DISCORD_RESERVATIONS_CHANNEL_ID: ${{ secrets.DISCORD_RESERVATIONS_CHANNEL_ID }}
-          WATCHDOG_STALE_SECONDS: '180'
+          WATCHDOG_STALE_SECONDS: '300'
+          WATCHDOG_STATE_FILE: ${{ runner.temp }}/agent007-watchdog-v3/state.json
         run: python3 -u agent007_watchdog.py
+      - name: Save watchdog state
+        if: ${{ always() && steps.check.outcome != 'skipped' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/agent007-watchdog-v3/state.json
+          key: ${{ steps.state.outputs.cache-primary-key }}
